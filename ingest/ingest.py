@@ -57,23 +57,23 @@ def upload(files: list[Path]) -> None:
 
     wC = WorkspaceClient()  # lê DATABRICKS_HOST e DATABRICKS_TOKEN do ambiente
 
-    # # cria schema e volume na primeira execução; nas próximas só segue
-    # for create in (
-    #     lambda: wC.schemas.create(name=SCHEMA, catalog_name=CATALOG),
-    #     lambda: wC.volumes.create(catalog_name=CATALOG, schema_name=SCHEMA,
-    #                              name=VOLUME, volume_type=VolumeType.MANAGED),
-    # ):
-    #     try:
-    #         create()
-    #     except DatabricksError as e:
-    #         if "already exists" not in str(e).lower():
-    #             raise
+    # cria schema e volume na primeira execução; nas próximas só segue
+    for create in (
+        lambda: wC.schemas.create(name=SCHEMA, catalog_name=CATALOG),
+        lambda: wC.volumes.create(catalog_name=CATALOG, schema_name=SCHEMA,
+                                 name=VOLUME, volume_type=VolumeType.MANAGED),
+    ):
+        try:
+            create()
+        except DatabricksError as e:
+            if "already exists" not in str(e).lower():
+                raise
 
-    # base = f"/Volumes/{CATALOG}/{SCHEMA}/{VOLUME}"
-    # for f in files:
-    #     with f.open("rb") as fh:
-    #         wC.files.upload(f"{base}/{f.name}", fh, overwrite=True)
-    #     print(f"enviado: {base}/{f.name}")
+    base = f"/Volumes/{CATALOG}/{SCHEMA}/{VOLUME}"
+    for f in files:
+        with f.open("rb") as fh:
+            wC.files.upload(f"{base}/{f.name}", fh, overwrite=True)
+        print(f"enviado: {base}/{f.name}")
 
 
 if __name__ == "__main__":

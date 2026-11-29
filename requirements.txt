@@ -16,6 +16,5 @@ pycparser==3.12
 python-dotenv==1.2.4
 PyYAML==6.0.4
 requests==2.34.2
-setuptools==65.5.0
 tqdm==4.70.1
 urllib3==2.8.0
