@@ -75,10 +75,6 @@ def ler_csv(arquivo):
 
 # COMMAND ----------
 
-# for nome in TABELAS:
-#     spark.sql(f"DROP TABLE IF EXISTS {SCHEMA}.{nome}")
-#     print(f"{nome:22} removida")
-
 for nome, arquivo in TABELAS.items():
     df = ler_csv(arquivo)
     tabela = f"{SCHEMA}.{nome}"
@@ -109,3 +105,32 @@ for nome in TABELAS:
     )
     for linha in contagem:
         print(f"{nome:22} {linha['_ingest_date']}  {linha['count']:>8,}")
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC ##Gravando log
+# MAGIC Gravando os log's na bronze para manter a rastreabilidade.
+
+# COMMAND ----------
+
+LOG = "workspace.controle.log_execucoes"
+
+linhas = []
+for nome, arquivo in TABELAS.items():
+    entrada = ler_csv(arquivo).count()
+    saida = (spark.table(f"{SCHEMA}.{nome}")
+             .filter(F.col("_ingest_date") == INGEST_DATE)
+             .count())
+    if entrada != saida:
+        print(f"Atenção: {nome} leu {entrada} e gravou {saida}")
+    linhas.append(("bronze", nome, date.fromisoformat(INGEST_DATE), entrada, saida, 0))
+
+schema_log = ("camada string, tabela string, carga_origem date, "
+              "linhas_entrada long, linhas_saida long, duplicados_removidos long")
+
+log_df = (spark.createDataFrame(linhas, schema_log)
+          .withColumn("executado_em", F.current_timestamp()))
+
+log_df.write.format("delta").mode("append").saveAsTable(LOG)
+display(log_df)
