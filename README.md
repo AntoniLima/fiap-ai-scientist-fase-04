@@ -171,6 +171,7 @@ Cada avaliação é um documento. Como os textos são curtos, não há fatiament
 | `order_id`, `carga_origem` | Rastreabilidade |
 
 Resultado: `workspace.gold.reviews`, com **41.495 documentos**.
+Descrição completa de cada coluna, origem, regras e linhagem: [docs/DICIONARIO.md](docs/DICIONARIO.md).
 
 ### 4.6 Histórico e rastreabilidade
 
@@ -298,7 +299,7 @@ Importar os notebooks de `databricks/` e rodar em ordem:
 ├── eval/          # conjunto de teste e métricas
 ├── app/           # interface
 ├── notebooks/     # análises exploratórias
-├── docs/          # documentação complementar
+├── docs/          # dicionário de dados e documentação complementar
 ├── tests/         # testes
 └── data/          # dados locais (fora do git)
 ```
