@@ -97,14 +97,15 @@ pedidos = (
     ler_bronze("orders")
     .withColumn("entregue_em", F.to_timestamp("order_delivered_customer_date"))
     .withColumn("estimado_em", F.to_timestamp("order_estimated_delivery_date"))
-    .withColumn("atrasou", F.col("entregue_em") > F.col("estimado_em"))
+    .withColumn("data_compra", F.to_date("order_purchase_timestamp"))          # novo
+    .withColumn("atrasou", F.to_date("entregue_em") > F.to_date("estimado_em"))  # só a data, sem a hora
     .withColumn("dias_atraso", F.datediff("entregue_em", "estimado_em"))
     .join(
         ler_bronze("customers").select("customer_id", F.col("customer_state").alias("uf")),
         "customer_id",
         "left",
     )
-    .select("order_id", "order_status", "atrasou", "dias_atraso", "uf")
+    .select("order_id", "order_status", "data_compra", "atrasou", "dias_atraso", "uf")  # + data_compra
 )
 
 print("pedidos:", pedidos.count())
@@ -162,7 +163,7 @@ silver = (
     .withColumn("_ordem", F.row_number().over(janela))
     .filter(F.col("_ordem") == 1)
     .select(
-        "review_id", "order_id", "texto", "nota", "data",
+        "review_id", "order_id", "texto", "nota", "data","data_compra",
         "categoria", "order_status", "atrasou", "dias_atraso", "uf",
         "_ingest_date",
     )
@@ -198,7 +199,7 @@ display(nulos)
 
 CARGA = silver.agg(F.max("_ingest_date")).first()[0]
 tabela = f"{SILVER}.reviews"
-writer = silver.write.format("delta").mode("overwrite")
+writer = silver.write.format("delta").mode("overwrite").option("mergeSchema", "true")
 
 if spark.catalog.tableExists(tabela):
     writer.option("replaceWhere", f"_ingest_date = '{CARGA}'").saveAsTable(tabela)

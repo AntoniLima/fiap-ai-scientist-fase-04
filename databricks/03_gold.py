@@ -44,8 +44,13 @@ gold = (
          .otherwise("positiva"),
     )
     .select(
-        "review_id", "texto", "nota", "sentimento", "data",
-        "categoria", "atrasou", "dias_atraso", "uf", "order_id",
+        "review_id", "texto", "nota", "sentimento",
+        "data",
+        "data_compra",                        
+        "categoria",
+        "atrasou", "dias_atraso",
+        "order_status",                       
+        "uf", "order_id",
         F.col("_ingest_date").alias("carga_origem"),
     )
 )

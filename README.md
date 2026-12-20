@@ -118,7 +118,7 @@ A extração roda localmente porque a Free Edition restringe o acesso à interne
 | Avaliações com texto (título ou comentário) | 41.806 (42%) |
 | `review_id` repetidos entre pedidos | 311 |
 | Avaliações com dados pessoais no texto | 3 |
-| Pedidos entregues com atraso | 7.827 (8,1% dos entregues) |
+| Pedidos entregues com atraso | 6.535 (6,8% dos entregues) |
 | Avaliações com texto negativas (nota 1 ou 2) | 26% |
 
 Quem escreve tende a estar muito satisfeito ou muito insatisfeito: a proporção de notas baixas entre as avaliações com texto é bem maior que na base inteira.
@@ -153,7 +153,7 @@ A bronze carrega 8 dos 9 CSVs. A tabela `geolocation` (61 MB) fica de fora, porq
 | Texto da avaliação | 57.418 | Avaliação descartada: sem texto não há evidência |
 | `atrasou` | 1.859 | Mantido nulo: pedido não entregue, não dá para saber se atrasaria |
 | `categoria` | 1.110 | Mantido nulo: pedido sem item ou produto sem categoria |
-| `nota`, `data`, `uf` | 0 | — |
+| `nota`, `data`, `data_compra`, `order_status`, `uf` | 0 | — |
 
 ### 4.5 Organização dos documentos
 
@@ -164,9 +164,11 @@ Cada avaliação é um documento. Como os textos são curtos, não há fatiament
 | `review_id` | Citação da evidência |
 | `texto` | Conteúdo para embedding e busca |
 | `nota`, `sentimento` | Filtros: negativa (1-2), neutra (3), positiva (4-5) |
-| `data` | Filtro por período |
+| `data` | Filtro por período da avaliação |
+| `data_compra` | Filtro por período da compra |
 | `categoria` | Filtro por tipo de produto |
-| `atrasou`, `dias_atraso` | Filtro por problemas de entrega |
+| `atrasou`, `dias_atraso` | Filtro por problemas de entrega (entrega no dia do prazo não conta como atraso) |
+| `order_status` | Filtro por situação do pedido (entregue, cancelado, em trânsito...) |
 | `uf` | Filtro por estado do cliente |
 | `order_id`, `carga_origem` | Rastreabilidade |
 
